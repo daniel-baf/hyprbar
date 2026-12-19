@@ -1,1 +1,5 @@
 /target
+/packaging/aur/hyprbar-git/src/
+/packaging/aur/hyprbar-git/pkg/
+/packaging/aur/hyprbar-git/hyprbar/
+/packaging/aur/hyprbar-git/*.pkg.tar.*
