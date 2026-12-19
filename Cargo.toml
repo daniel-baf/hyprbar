@@ -1,0 +1,27 @@
+[package]
+name = "hyprbar"
+version = "0.1.0"
+edition = "2021"
+description = "Per-monitor Waybar layouts for Hyprland: auto-detects rotated monitors and batteries, walker menu, hotplug daemon"
+license = "MIT"
+repository = "https://github.com/daniel-baf/hyprbar"
+keywords = ["hyprland", "waybar", "wayland", "monitor"]
+
+[[bin]]
+name = "hyprbar"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = "s"
