@@ -1,13 +1,16 @@
 # Maintainer: daniel-baf
 pkgname=hyprbar-git
-pkgver=0.1.0
+pkgver=0.1.0.r1.gade3685
 pkgrel=1
 pkgdesc='Per-monitor Waybar layouts for Hyprland: rotated monitors get a compact bar, walker menu, hotplug daemon'
 arch=('x86_64' 'aarch64')
 url='https://github.com/daniel-baf/hyprbar'
 license=('MIT')
 depends=('waybar' 'hyprland' 'procps-ng' 'util-linux')
-optdepends=('walker: the hyprbar menu (or set HYPRBAR_MENU to fuzzel/rofi/wofi)')
+optdepends=('walker: launcher for hyprbar menu'
+            'rofi: launcher for hyprbar menu'
+            'wofi: launcher for hyprbar menu'
+            'fuzzel: launcher for hyprbar menu')
 makedepends=('git' 'cargo')
 provides=('hyprbar')
 conflicts=('hyprbar')
@@ -33,6 +36,7 @@ check() {
 package() {
   cd hyprbar
   install -Dm755 target/release/hyprbar "$pkgdir/usr/bin/hyprbar"
+  install -Dm644 hyprbar.desktop "$pkgdir/usr/share/applications/hyprbar.desktop"
   install -Dm644 layouts.default.json "$pkgdir/usr/share/doc/hyprbar/layouts.example.json"
   install -Dm644 README.md "$pkgdir/usr/share/doc/hyprbar/README.md"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

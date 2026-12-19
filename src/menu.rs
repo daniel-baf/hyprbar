@@ -1,29 +1,71 @@
-//! Interactive picker on top of a dmenu-style launcher (walker by default;
-//! `$HYPRBAR_MENU` replaces it, e.g. "fuzzel --dmenu -p" or "rofi -dmenu -p").
-//! The prompt is appended as the last argument.
+//! Interactive picker on top of a dmenu-style launcher: the first installed
+//! of `$HYPRBAR_LAUNCHERS` (default: walker, rofi, wofi, fuzzel), or the full
+//! command in `$HYPRBAR_MENU` (e.g. "rofi -dmenu -i -p"). The prompt is
+//! appended as the last argument.
 
 use crate::generate::{resolve, Choice};
 use crate::layouts::{AUTO, NONE};
 use crate::state::BatteryMode;
 use crate::Context;
-use anyhow::{Context as _, Result};
+use anyhow::{bail, Context as _, Result};
 use std::env;
 use std::io::Write;
+use std::path::Path;
 use std::process::{Command, Stdio};
 
-fn menu_command() -> Vec<String> {
-    let cmd = env::var("HYPRBAR_MENU")
+const DEFAULT_LAUNCHERS: &str = "walker rofi wofi fuzzel";
+
+/// dmenu-mode arguments of the launchers hyprbar knows, before the prompt.
+fn dmenu_args(launcher: &str) -> Option<&'static [&'static str]> {
+    match launcher {
+        "walker" => Some(&["--dmenu", "-p"]),
+        "rofi" => Some(&["-dmenu", "-i", "-p"]),
+        "wofi" => Some(&["--dmenu", "-i", "-p"]),
+        "fuzzel" => Some(&["--dmenu", "-p"]),
+        _ => None,
+    }
+}
+
+fn in_path(bin: &str) -> bool {
+    env::var_os("PATH")
+        .map(|paths| env::split_paths(&paths).any(|dir| is_executable(&dir.join(bin))))
+        .unwrap_or(false)
+}
+
+fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    path.metadata()
+        .map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+        .unwrap_or(false)
+}
+
+/// The launcher command, without the prompt.
+pub fn menu_command() -> Result<Vec<String>> {
+    if let Some(cmd) = env::var("HYPRBAR_MENU")
         .ok()
-        .filter(|s| !s.trim().is_empty());
-    cmd.unwrap_or_else(|| "walker --dmenu -p".into())
-        .split_whitespace()
-        .map(String::from)
-        .collect()
+        .filter(|s| !s.trim().is_empty())
+    {
+        return Ok(cmd.split_whitespace().map(String::from).collect());
+    }
+    let order = env::var("HYPRBAR_LAUNCHERS")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| DEFAULT_LAUNCHERS.into());
+    for launcher in order.split_whitespace() {
+        if let Some(args) = dmenu_args(launcher) {
+            if in_path(launcher) {
+                let mut cmd = vec![launcher.to_string()];
+                cmd.extend(args.iter().map(|a| a.to_string()));
+                return Ok(cmd);
+            }
+        }
+    }
+    bail!("no menu launcher found (install walker, rofi, wofi or fuzzel, or set HYPRBAR_MENU)")
 }
 
 /// Shows `items`; returns the index picked, or None when cancelled.
 pub fn pick(prompt: &str, items: &[String]) -> Result<Option<usize>> {
-    let cmd = menu_command();
+    let cmd = menu_command()?;
     let mut child = Command::new(&cmd[0])
         .args(&cmd[1..])
         .arg(prompt)

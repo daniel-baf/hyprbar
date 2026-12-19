@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Hyprbar
+GenericName=Waybar per monitor
+Comment=Choose which Waybar layout each monitor gets (full, compact or none)
+Exec=hyprbar menu
+Icon=video-display
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=Waybar;Bar;Panel;Monitor;Display;Layout;Hyprland;

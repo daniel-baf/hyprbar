@@ -413,6 +413,52 @@ fn cancelling_the_menu_changes_nothing() {
 }
 
 #[test]
+fn menu_uses_the_first_installed_launcher() {
+    let env = Env::new();
+    let record = env.path("rofi-args");
+    env.script(
+        "rofi",
+        &format!("echo \"$@\" > '{}'; cat > /dev/null", record.display()),
+    );
+    let path = format!(
+        "{}:{}",
+        env.path("bin").display(),
+        std::env::var("PATH").unwrap()
+    );
+    let out = env
+        .cmd()
+        .env_remove("HYPRBAR_MENU")
+        .env("HYPRBAR_LAUNCHERS", "no-such-launcher rofi wofi")
+        .env("PATH", path)
+        .arg("menu")
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert_eq!(
+        fs::read_to_string(record).unwrap().trim(),
+        "-dmenu -i -p Waybar: pick a monitor"
+    );
+}
+
+#[test]
+fn menu_without_a_launcher_fails() {
+    let env = Env::new();
+    let out = env
+        .cmd()
+        .env_remove("HYPRBAR_MENU")
+        .env("HYPRBAR_LAUNCHERS", "no-such-launcher")
+        .arg("menu")
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    assert!(
+        stderr(&out).contains("no menu launcher found"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
 fn help_lists_the_commands() {
     let env = Env::new();
     let out = env.run(&["--help"]);

@@ -7,7 +7,7 @@ monitor, a laptop and a desktop all need different files. hyprbar asks Hyprland 
 and builds the Waybar config for you:
 
 - **Automatic layout per monitor**: rotated (portrait) monitors get the `compact` layout, the rest get `full`.
-- **Pick by hand** from a walker menu or the CLI; choices are remembered by the monitor's description
+- **Pick by hand** from a menu (walker, rofi, wofi or fuzzel; also "Hyprbar" in your app launcher) or the CLI; choices are remembered by the monitor's description
   (make, model, serial), so they follow the screen to another port.
 - **No battery, no battery module**: `battery` modules are dropped on machines without a battery
   (peripheral batteries such as wireless mice do not count), or forced on/off.
@@ -79,7 +79,7 @@ hyprbar layouts               available layouts
 hyprbar set <monitor> <layout|auto|none> [--no-restart]
                               monitor = connector (DP-3), description, or a unique part of it
 hyprbar battery <auto|on|off> [--no-restart]
-hyprbar menu                  pick with a menu (walker)
+hyprbar menu                  pick with a menu (walker, rofi, wofi or fuzzel)
 hyprbar generate [--stdout]   write (or print) the config without touching Waybar
 ```
 
@@ -95,7 +95,8 @@ Files: generated config `~/.local/state/hyprbar/config.jsonc`, choices `~/.local
 
 | Variable                   | Default                     | Use                                  |
 |----------------------------|-----------------------------|--------------------------------------|
-| `HYPRBAR_MENU`             | `walker --dmenu -p`         | dmenu-style picker; the prompt is appended (`fuzzel --dmenu -p`, `rofi -dmenu -p`) |
+| `HYPRBAR_LAUNCHERS`        | `walker rofi wofi fuzzel`   | launchers `menu` tries, first installed wins |
+| `HYPRBAR_MENU`             | —                           | full launcher command instead; the prompt is appended (`"rofi -dmenu -i -p"`) |
 | `HYPRBAR_LAYOUTS`          | `~/.config/waybar/layouts.json` | layouts file                     |
 | `HYPRBAR_WAYBAR`           | `waybar`                    | Waybar binary                        |
 | `HYPRBAR_MONITORS`         | Hyprland IPC                | a `hyprctl monitors -j` JSON file (testing) |
